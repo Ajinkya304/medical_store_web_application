@@ -1,0 +1,86 @@
+{% extends 'pharmacy_app/base_user.html' %}
+{% block content %}
+<div class="container my-5">
+
+    <!-- Page Title -->
+    <h2 class="mb-4 text-center">Upload Prescription</h2>
+
+    <!-- Upload Prescription Card -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-body d-flex flex-column align-items-center">
+            <form method="post" enctype="multipart/form-data" class="w-100 text-center">
+                {% csrf_token %}
+                <input type="file" name="prescription" class="form-control mb-3 w-50 mx-auto" required>
+                <button type="submit" class="btn btn-primary btn-lg">Upload Prescription</button>
+            </form>
+            {% if message %}
+            <p class="text-success mt-3">{{ message }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if medicines %}
+    <!-- Medicine Customization & Order Card -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Customize Your Order</h4>
+        </div>
+        <div class="card-body">
+            <!-- Show alert for unavailable medicines -->
+            {% if unavailable_medicines %}
+            <div class="alert alert-warning">
+                Some medicines are not available: {{ unavailable_medicines|join:", " }}.
+                Admin will notify you regarding availability date.
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'confirm_prescription' %}" class="text-center">
+                {% csrf_token %}
+
+                <p class="mb-4">Select how you want to order medicines from this prescription:</p>
+
+                <!-- Option 1: Full Prescription -->
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="order_choice" value="full" id="full" checked>
+                    <label class="form-check-label fw-bold" for="full">
+                        Order as per prescription (full quantities)
+                    </label>
+                </div>
+
+                <!-- Option 2: Custom Quantity -->
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="order_choice" value="custom" id="custom">
+                    <label class="form-check-label fw-bold" for="custom">
+                        Customize quantity for all medicines:
+                    </label>
+                    <input type="number" name="custom_qty" min="1" value="{{ default_qty }}" 
+                           class="form-control w-25 d-inline-block ms-2">
+                </div>
+
+                <!-- Payment Method -->
+                <p>Select Payment Method:</p>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="payment_method" value="cod" id="cod" checked>
+                    <label class="form-check-label" for="cod">Cash on Delivery (COD)</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="payment_method" value="online" id="online">
+                    <label class="form-check-label" for="online">Online Payment (Scan QR)</label>
+                </div>
+
+                <!-- Delivery Address -->
+                <div class="mb-3">
+                    <label for="address" class="form-label">Delivery Address</label>
+                    <textarea class="form-control" id="address" name="address" required>{{ user.userprofile.address }}</textarea>
+                </div>
+
+                <!-- Confirm Button -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success btn-lg shadow">Confirm Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

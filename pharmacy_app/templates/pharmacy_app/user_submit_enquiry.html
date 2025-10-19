@@ -1,0 +1,11 @@
+{% extends 'pharmacy_app/base_user.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Submit New Enquiry</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit Enquiry</button>
+    </form>
+</div>
+{% endblock %}

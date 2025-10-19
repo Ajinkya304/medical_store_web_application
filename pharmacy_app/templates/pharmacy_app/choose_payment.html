@@ -1,0 +1,19 @@
+{% extends "pharmacy_app/base_user.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2>Choose Payment Method</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Select Payment Method:</label>
+      <select name="payment_method" class="form-control">
+        <option value="COD">Cash on Delivery (COD)</option>
+        <option value="Online">Online Payment</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Proceed</button>
+  </form>
+</div>
+{% endblock %}

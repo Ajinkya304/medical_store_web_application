@@ -1,0 +1,44 @@
+{% extends 'pharmacy_app/base_user.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>My Enquiries</h2>
+    {% if enquiries %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Message</th>
+                    <th>Submitted At</th>
+                    <th>Admin Response</th>
+                    <th>Responded At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enquiry in enquiries %}
+                <tr>
+                    <td>{{ enquiry.subject }}</td>
+                    <td>{{ enquiry.message }}</td>
+                    <td>{{ enquiry.submitted_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        {% if enquiry.admin_response %}
+                            {{ enquiry.admin_response }}
+                        {% else %}
+                            <em>Pending</em>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if enquiry.responded_at %}
+                            {{ enquiry.responded_at|date:"d M Y H:i" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You have not submitted any enquiries yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

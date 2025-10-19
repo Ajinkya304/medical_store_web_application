@@ -1,0 +1,85 @@
+{% extends 'pharmacy_app/base_user.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">My Orders</h2>
+
+    <!-- Display success/error messages -->
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Medicines</th>
+                        <th>Total Price</th>
+                        <th>Payment Method</th>
+                        <th>Payment Status</th>
+                        <th>Delivery Status</th>
+                        <th>Action</th>
+                        <th>Ordered At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <!-- Invoice download button -->
+                            <td>
+                                <a href="{% url 'download_invoice' order.id %}" class="btn btn-sm btn-success">
+                                    Download PDF
+                                </a>
+                            </td>
+
+                            <!-- Medicines -->
+                            <td>
+                                {% for item in order.items.all %}
+                                    {{ item.medicine.name }} (x{{ item.quantity }})<br>
+                                {% endfor %}
+                            </td>
+
+                            <!-- Pricing & payment -->
+                            <td>₹{{ order.total_price }}</td>
+                            <td>{{ order.payment_method }}</td>
+                            <td>{{ order.payment_status }}</td>
+
+                            <!-- Delivery status -->
+                            <td>{{ order.delivery_status }}</td>
+
+                            <!-- Action: Feedback / Cancel Order -->
+                            <td>
+                                {% if order.status != 'cancelled' and order.status != 'delivered' %}
+                                    <form method="post" action="{% url 'cancel_order' order.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm mb-1">Cancel Order</button>
+                                    </form>
+                                    {% if not order.feedback_set.exists %}
+                                        <a href="{% url 'submit_feedback' order.id %}" class="btn btn-primary btn-sm">Give Feedback</a>
+                                    {% else %}
+                                        <span class="badge bg-success">Feedback submitted</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ order.status|capfirst }}</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Ordered date -->
+                            <td>{{ order.ordered_at|date:"d M Y, H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center">You have no orders yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

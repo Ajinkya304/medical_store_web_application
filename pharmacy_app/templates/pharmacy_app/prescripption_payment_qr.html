@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Prescription Payment</h2>
+
+    <h5>Prescription #{{ prescription.id }}</h5>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Quantity</th>
+                <th>Price (₹)</th>
+                <th>Subtotal (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in medicines %}
+            <tr>
+                <td>{{ m.medicine.name }}</td>
+                <td>{{ m.quantity }}</td>
+                <td>{{ m.medicine.price }}</td>
+                <td>{{ m.medicine.price|floatformat:2|add:""|add:m.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total Amount:</strong></td>
+                <td><strong>₹{{ total_amount }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <form method="POST" class="mt-3">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label><strong>Select Payment Method:</strong></label><br>
+            <input type="radio" name="payment_method" value="COD" required> Cash on Delivery <br>
+            <input type="radio" name="payment_method" value="online" required> Online Payment (UPI)
+        </div>
+
+        <div class="mb-3">
+            <label for="address"><strong>Delivery Address:</strong></label>
+            <textarea name="address" id="address" class="form-control" rows="3" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Proceed to Pay</button>
+    </form>
+</div>
+{% endblock %}

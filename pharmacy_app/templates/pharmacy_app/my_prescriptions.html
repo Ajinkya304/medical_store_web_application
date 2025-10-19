@@ -1,0 +1,68 @@
+{% extends 'pharmacy_app/base_user.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Prescriptions</h2>
+
+    {% if prescriptions %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Total Amount</th>
+                    <th>Payment</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pres in prescriptions %}
+                <tr>
+                    <td>{{ pres.id }}</td>
+                    <td>{{ pres.status|title }}</td>
+                    <td>{{ pres.created_at }}</td>
+                    <td>
+                        {% if pres.total_amount %}
+                            ₹{{ pres.total_amount }}
+                        {% else %}
+                            Not Calculated
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if pres.payment_status %}
+                            {{ pres.payment_status|title }}
+                        {% else %}
+                            Not Started
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if pres.status == "confirmed" %}
+                            {% if pres.payment_status == "initiated" or pres.payment_status == "pending" or pres.payment_status == "failed" %}
+                                <a href="{% url 'pay_prescription' pres.id %}" class="btn btn-sm btn-primary">
+                                    {% if pres.payment_status == "initiated" %}
+                                        Proceed to Payment
+                                    {% else %}
+                                        Payment {{ pres.payment_status|title }}
+                                    {% endif %}
+                                </a>
+                            {% elif pres.payment_status == "completed" %}
+                                <span class="badge bg-success">Paid</span>
+                            {% else %}
+                                <a href="{% url 'pay_prescription' pres.id %}" class="btn btn-sm btn-success">
+                                    Pay Now
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">Waiting for Admin</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You have not uploaded any prescriptions yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

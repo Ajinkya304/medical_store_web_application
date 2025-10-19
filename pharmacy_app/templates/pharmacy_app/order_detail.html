@@ -1,0 +1,83 @@
+{% extends "pharmacy_app/base_user.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Order Details</h2>
+
+    <div class="card shadow-lg mb-4">
+        <div class="card-header bg-primary text-white">
+            Order #{{ order.id }}
+        </div>
+        <div class="card-body">
+            <p><strong>Prescription ID:</strong> {{ order.prescription.id }}</p>
+            <p><strong>Ordered At:</strong> {{ order.ordered_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+            <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+            <p><strong>Payment Status:</strong> {{ order.payment_status|title }}</p>
+            <p><strong>Delivery Status:</strong> {{ order.delivery_status|title }}</p>
+            <p><strong>Address:</strong> {{ order.address|default:"Not provided" }}</p>
+
+            {% if order.invoice_pdf %}
+            <p>
+                <strong>Invoice:</strong>
+                <a href="{{ order.invoice_pdf.url }}" target="_blank" class="btn btn-sm btn-success">Download PDF</a>
+            </p>
+            {% endif %}
+
+            {% if order.qr_code %}
+            <p><strong>UPI Payment QR Code:</strong></p>
+            <img src="{{ order.qr_code.url }}" alt="UPI QR Code" style="max-width: 300px;"/>
+            {% elif order.payment_method == "Online" %}
+            <p class="text-warning">QR code not generated yet.</p>
+            {% endif %}
+
+            <hr>
+
+            <h5>Ordered Medicines:</h5>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.medicine.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.price|floatformat:2 }}</td>
+                        <td>₹{{ item.total_price|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">No items in this order.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% comment %} Subtotal, GST, Grand Total {% endcomment %}
+            {% with subtotal=0 %}
+                {% for item in order.items.all %}
+                    {% with subtotal=subtotal|add:item.total_price %}
+                    {% endwith %}
+                {% endfor %}
+                {% with gst=subtotal|floatformat:2|add:"0.00"|floatformat:2 %}
+                {% with grand_total=subtotal|add:gst %}
+                    <p><strong>Subtotal:</strong> ₹{{ subtotal|floatformat:2 }}</p>
+                    <p><strong>GST (5%):</strong> ₹{{ gst|floatformat:2 }}</p>
+                    <p><strong>Grand Total:</strong> ₹{{ grand_total|floatformat:2 }}</p>
+                {% endwith %}
+                {% endwith %}
+            {% endwith %}
+
+        </div>
+    </div>
+
+    <a href="{% url 'my_prescriptions' %}" class="btn btn-secondary">Back to My Prescriptions</a>
+</div>
+{% endblock %}

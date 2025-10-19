@@ -1,0 +1,63 @@
+{% extends 'pharmacy_app/base_user.html' %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <!-- Welcome Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-5">Welcome to Jotirling Medical</h1>
+        <p class="lead">Your trusted online pharmacy</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="d-flex justify-content-center mb-5">
+        <form method="GET" action="{% url 'medicine_list' %}" class="d-flex w-75">
+            <input type="text" name="search" class="form-control me-2" placeholder="Search for medicines..." required>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 hover-shadow">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Browse Medicines</h5>
+                    <p class="card-text">Explore our wide range of medicines.</p>
+                    <a href="{% url 'medicine_list' %}" class="btn btn-primary btn-sm">View Medicines</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 hover-shadow">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Upload Prescription</h5>
+                    <p class="card-text">Upload your prescription for quick ordering.</p>
+                    <a href="{% url 'upload_prescription' %}" class="btn btn-primary btn-sm">Upload Now</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 hover-shadow">
+                <div class="card-body text-center">
+                    <h5 class="card-title">My Cart</h5>
+                    <p class="card-text">View and manage items in your cart.</p>
+                    <a href="{% url 'cart' %}" class="btn btn-success btn-sm">Go to Cart</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* Hover effect for cards */
+    .hover-shadow:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        transform: translateY(-3px);
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}

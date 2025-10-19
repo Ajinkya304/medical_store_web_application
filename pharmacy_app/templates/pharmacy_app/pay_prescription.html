@@ -1,0 +1,31 @@
+{% extends "pharmacy_app/base_user.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Prescription Payment</h2>
+
+  <div class="card shadow p-4">
+    <h5>Prescription #{{ prescription.id }}</h5>
+    <p><strong>Status:</strong> {{ prescription.status }}</p>
+    <p><strong>Subtotal:</strong> ₹{{ subtotal }}</p>
+    <p><strong>GST (5%):</strong> ₹{{ gst }}</p>
+    <h4><strong>Grand Total:</strong> ₹{{ grand_total }}</h4>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="payment_method" class="form-label">Choose Payment Method</label>
+        <select name="payment_method" id="payment_method" class="form-select" required>
+          <option value="">-- Select Payment Method --</option>
+          <option value="COD">Cash on Delivery</option>
+          <option value="Online">UPI / Online Payment</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Proceed to Pay</button>
+      <a href="{% url 'my_prescriptions' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

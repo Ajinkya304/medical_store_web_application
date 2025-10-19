@@ -1,0 +1,16 @@
+{% extends 'pharmacy_app/base_user.html' %}
+{% block content %}
+<h2>Scan QR Code to Pay</h2>
+
+<p>Order ID: {{ order.id }}</p>
+<p>Total: ₹{{ order.total_price }}</p>
+
+<img src="{{ qr_code_img }}" alt="QR Code for Payment" style="width:300px;height:300px;">
+
+<p>After completing payment, please contact support or click the button below to confirm payment.</p>
+
+<form method="post" action="{% url 'confirm_payment' order.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success">I Have Paid</button>
+</form>
+{% endblock %}

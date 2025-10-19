@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ order.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .header { display: flex; align-items: center; justify-content: space-between; }
+        .header img { height: 80px; } /* Logo size */
+        .header div { text-align: right; }
+        h1 { color: #2E86C1; margin: 0; }
+        h2 { color: #117A65; margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 12px; }
+        th { background-color: #2E86C1; color: white; }
+        .right { text-align: right; }
+        .center { text-align: center; }
+        .total-row { font-weight: bold; background-color: #f9f9f9; }
+        .footer { margin-top: 30px; text-align: center; font-size: 0.9em; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="{% static 'images/logo.png' %}" alt="Jotirling Medical Logo">
+        <div>
+            <h1>Jotirling Medical Store</h1>
+            <p>Kiroli, Satara, Maharashtra</p>
+            <p>Phone: +91 8308210885 | Email: jotirlingmedical0209@gmail.com</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Invoice</h2>
+    <p><strong>Invoice No:</strong> INV-{{ order.id }}</p>
+    <p><strong>Date:</strong> {{ order.created_at|date:"d M Y" }}</p>
+    <p><strong>Customer:</strong> {{ order.user.username }}</p>
+    <p><strong>Address:</strong> {{ order.address|default:"No address provided" }}</p>
+    <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th class="center">Medicine</th>
+                <th class="center">Qty</th>
+                <th class="right">Price (₹)</th>
+                <th class="right">Total (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.medicine.name }}</td>  
+                <td class="center">{{ item.quantity }}</td>
+                <td class="right">{{ item.price|floatformat:2 }}</td>
+                <td class="right">{{ item.total_price|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3" class="right">Subtotal</td>
+                <td class="right">₹{{ subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="right">GST (5%)</td>
+                <td class="right">₹{{ gst_amount|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="right">Grand Total</td>
+                <td class="right">₹{{ grand_total|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Thank you for shopping with us!</p>
+        <p>Visit again for more medicines and healthcare products.</p>
+    </div>
+</body>
+</html>
